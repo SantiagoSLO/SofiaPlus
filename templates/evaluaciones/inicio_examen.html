@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Seleccionar Examen{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg mb-4">
+            <div class="card-body text-center p-5">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-graduation-cap text-primary"></i>
+                    Evaluaciones Disponibles
+                </h2>
+                
+                <p class="lead text-muted">
+                    Selecciona el examen que deseas realizar. El tiempo comenzará a correr inmediatamente.
+                </p>
+            </div>
+        </div>
+        
+        {% if not tipos_examen %}
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle"></i>
+                No hay exámenes disponibles en este momento.
+            </div>
+        {% else %}
+            <div class="row">
+                {% for tipo in tipos_examen %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm examen-card {% if tipo.ya_completado %}border-success{% elif tipo.en_progreso %}border-warning{% endif %}">
+                        <div class="card-header text-center" style="background-color: {{ tipo.color }}20; border-bottom: 3px solid {{ tipo.color }};">
+                            <i class="{{ tipo.icono }} fa-2x" style="color: {{ tipo.color }};"></i>
+                            <h5 class="mt-2 mb-0">{{ tipo.nombre }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text text-muted">{{ tipo.descripcion }}</p>
+                            
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span><i class="fas fa-question-circle text-info"></i> Preguntas:</span>
+                                    <strong>{{ tipo.num_preguntas }}</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span><i class="fas fa-clock text-warning"></i> Tiempo:</span>
+                                    <strong>{{ tipo.tiempo_limite|floatformat:0 }} seg</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span><i class="fas fa-percentage text-success"></i> Aprobación:</span>
+                                    <strong>{{ tipo.puntaje_aprobacion }}%</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span><i class="fas fa-redo text-secondary"></i> Intentos:</span>
+                                    <strong>{{ tipo.intentos_restantes }}/{{ tipo.intentos_maximos }}</strong>
+                                </li>
+                            </ul>
+                            
+                            {% if tipo.ya_completado %}
+                                <div class="alert alert-success mb-0 text-center">
+                                    <i class="fas fa-check-circle"></i> Ya completado
+                                </div>
+                            {% elif tipo.en_progreso %}
+                                <a href="{% url 'iniciar_examen' tipo.id %}" class="btn btn-warning btn-block">
+                                    <i class="fas fa-play"></i> Continuar Examen
+                                </a>
+                            {% elif tipo.intentos_restantes > 0 %}
+                                <a href="{% url 'iniciar_examen' tipo.id %}" class="btn btn-primary btn-block btn-iniciar">
+                                    <i class="fas fa-play"></i> Iniciar Examen
+                                </a>
+                            {% else %}
+                                <div class="alert alert-danger mb-0 text-center">
+                                    <i class="fas fa-ban"></i> Sin intentos disponibles
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <!-- Instrucciones generales -->
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Instrucciones Generales
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i>
+                        El tiempo comenzará a correr <strong>inmediatamente</strong> al seleccionar un examen
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-mouse text-info"></i>
+                        Selecciona una respuesta por pregunta
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-save text-secondary"></i>
+                        Tus respuestas se guardan automáticamente
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-chart-bar text-primary"></i>
+                        Recibirás tus resultados inmediatamente al finalizar
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Términos y condiciones -->
+        <div class="alert alert-warning mt-4">
+            <h6 class="alert-heading">
+                <i class="fas fa-exclamation-circle"></i> Importante
+            </h6>
+            <p class="mb-0">
+                Al iniciar cualquier examen, aceptas que:
+            </p>
+            <ul class="mb-0 mt-2">
+                <li>Realizarás el examen de manera honesta</li>
+                <li>El tiempo corre desde el momento en que seleccionas el examen</li>
+                <li>Tus respuestas serán evaluadas automáticamente</li>
+                <li>Se recopilará información sobre tu desempeño</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+.examen-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.examen-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+}
+.btn-iniciar {
+    transition: all 0.3s;
+}
+.btn-iniciar:hover {
+    transform: scale(1.02);
+}
+</style>
+{% endblock %}

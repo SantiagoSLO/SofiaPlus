@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados del Examen{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Encabezado de resultados -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-lg text-center">
+                <div class="card-body p-5">
+                    <!-- Indicador visual de desempeño -->
+                    <div class="mb-4">
+                        {% if desempeño.color == 'success' %}
+                            <i class="fas {{ desempeño.icono }}" style="font-size: 80px; color: #28a745;"></i>
+                        {% elif desempeño.color == 'info' %}
+                            <i class="fas {{ desempeño.icono }}" style="font-size: 80px; color: #17a2b8;"></i>
+                        {% elif desempeño.color == 'warning' %}
+                            <i class="fas {{ desempeño.icono }}" style="font-size: 80px; color: #ffc107;"></i>
+                        {% else %}
+                            <i class="fas {{ desempeño.icono }}" style="font-size: 80px; color: #dc3545;"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="mb-2">{{ desempeño.mensaje }}</h3>
+                    
+                    <div class="display-3 fw-bold mb-3">
+                        {{ examen.porcentaje|floatformat:0 }}%
+                    </div>
+                    
+                    <h5>
+                        {% if desempeño.color == 'success' %}
+                            <span class="badge" style="background-color: #28a745;">
+                        {% elif desempeño.color == 'info' %}
+                            <span class="badge" style="background-color: #17a2b8;">
+                        {% elif desempeño.color == 'warning' %}
+                            <span class="badge" style="background-color: #ffc107;">
+                        {% else %}
+                            <span class="badge" style="background-color: #dc3545;">
+                        {% endif %}
+                            {{ desempeño.nivel }}
+                        </span>
+                    </h5>
+                    
+                    <p class="text-muted mt-3">
+                        Examen finalizado el {{ examen.fecha_fin|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Puntaje Total</h6>
+                    <h4>{{ examen.puntaje_total }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Correctas</h6>
+                    <h4 class="text-success" id="correctas-count">0</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Incorrectas</h6>
+                    <h4 class="text-danger" id="incorrectas-count">0</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Estado</h6>
+                    <h4>
+                        {% if examen.aprobado %}
+                            <span class="badge bg-success">Aprobado</span>
+                        {% else %}
+                            <span class="badge bg-danger">Reprobado</span>
+                        {% endif %}
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detalles de respuestas -->
+    <div class="row">
+        <div class="col-lg-8">
+            <h4 class="mb-4">
+                <i class="fas fa-list"></i> Detalles de Respuestas
+            </h4>
+            
+            {% for respuesta in respuestas %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="card-title">
+                                    Pregunta {{ forloop.counter }}
+                                </h6>
+                                <p class="text-muted">{{ respuesta.pregunta.texto }}</p>
+                                
+                                <div class="mt-3">
+                                    <p>
+                                        <strong>Tu respuesta:</strong>
+                                        {% if respuesta.opcion_seleccionada %}
+                                            <span class="{% if respuesta.es_correcta %}text-success{% else %}text-danger{% endif %}">
+                                                {{ respuesta.opcion_seleccionada.texto }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-danger">No respondida</span>
+                                        {% endif %}
+                                    </p>
+                                    
+                                    {% if not respuesta.es_correcta %}
+                                        <p>
+                                            <strong>Respuesta correcta:</strong>
+                                            <span class="text-success">
+                                                {% for opcion in respuesta.pregunta.opciones.all %}
+                                                    {% if opcion.es_correcta %}{{ opcion.texto }}{% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        </p>
+                                        
+                                        {% if respuesta.pregunta.explicacion %}
+                                            <div class="alert alert-info mt-2" style="font-size: 0.9em;">
+                                                <strong>Explicación:</strong>
+                                                {{ respuesta.pregunta.explicacion }}
+                                            </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 text-center">
+                                {% if respuesta.es_correcta %}
+                                    <i class="fas fa-check-circle text-success fa-3x"></i>
+                                    <p class="text-success fw-bold mt-2">Correcta</p>
+                                {% else %}
+                                    <i class="fas fa-times-circle text-danger fa-3x"></i>
+                                    <p class="text-danger fw-bold mt-2">Incorrecta</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Panel lateral -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Próximos Pasos
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">
+                        Gracias por completar el examen técnico. Tu evaluación ha sido registrada
+                        y será revisada por nuestro equipo.
+                    </p>
+                    
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'inicio_examen' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-home"></i> Volver al Inicio
+                        </a>
+                        <a href="{% url 'perfil_candidato' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-circle"></i> Ver Perfil
+                        </a>
+                        <a href="{% url 'logout' %}" class="list-group-item list-group-item-action text-danger">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Contar respuestas correctas e incorrectas
+    let correctas = 0;
+    let incorrectas = 0;
+    {% for respuesta in respuestas %}
+        {% if respuesta.es_correcta %}
+            correctas++;
+        {% else %}
+            incorrectas++;
+        {% endif %}
+    {% endfor %}
+    
+    document.getElementById('correctas-count').textContent = correctas;
+    document.getElementById('incorrectas-count').textContent = incorrectas;
+});
+</script>
+{% endblock %}

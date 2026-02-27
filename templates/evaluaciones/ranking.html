@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Ranking de Candidatos{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2">
+        <i class="fas fa-chart-bar text-primary"></i> Ranking de Candidatos
+    </h1>
+    <p class="text-muted">Tabla de posiciones de desempeño</p>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="busqueda" class="form-label">Buscar por nombre o cédula</label>
+                <input type="text" name="busqueda" id="busqueda" class="form-control" 
+                       value="{{ busqueda }}" placeholder="Nombre o cédula...">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="fecha_desde" class="form-label">Desde</label>
+                <input type="date" name="fecha_desde" id="fecha_desde" class="form-control" 
+                       value="{{ fecha_desde }}">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="fecha_hasta" class="form-label">Hasta</label>
+                <input type="date" name="fecha_hasta" id="fecha_hasta" class="form-control" 
+                       value="{{ fecha_hasta }}">
+            </div>
+            
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de ranking -->
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Posición</th>
+                <th>Foto</th>
+                <th>Cédula</th>
+                <th>Nombre Completo</th>
+                <th>Email</th>
+                <th>Puntaje</th>
+                <th>Desempeño</th>
+                <th>Fecha de Examen</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for examen in examenes %}
+                <tr>
+                    <td>
+                        <strong class="badge bg-primary">
+                            {% if examen.candidato.foto %}
+                                {{ forloop.counter }}
+                            {% else %}
+                                {{ forloop.counter }}
+                            {% endif %}
+                        </strong>
+                    </td>
+                    <td>
+                        {% if examen.candidato.foto %}
+                            <img src="{{ examen.candidato.foto.url }}" alt="Foto" 
+                                 class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                        {% else %}
+                            <i class="fas fa-user-circle fa-2x text-muted"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <code>{{ examen.candidato.cedula }}</code>
+                    </td>
+                    <td>
+                        {{ examen.candidato.get_full_name }}
+                    </td>
+                    <td>
+                        {{ examen.candidato.email }}
+                    </td>
+                    <td>
+                        <strong>{{ examen.puntaje_obtenido }} pts</strong>
+                    </td>
+                    <td>
+                        {% if examen.porcentaje >= 80 %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-star"></i> Excelente ({{ examen.porcentaje|floatformat:0 }}%)
+                            </span>
+                        {% elif examen.porcentaje >= 60 %}
+                            <span class="badge bg-info">
+                                <i class="fas fa-check-circle"></i> Bueno ({{ examen.porcentaje|floatformat:0 }}%)
+                            </span>
+                        {% elif examen.porcentaje >= 40 %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Regular ({{ examen.porcentaje|floatformat:0 }}%)
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-times-circle"></i> Bajo ({{ examen.porcentaje|floatformat:0 }}%)
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small class="text-muted">{{ examen.fecha_fin|date:"d/m/Y H:i" }}</small>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No hay resultados para mostrar</p>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginación -->
+{% if examenes.has_other_pages %}
+    {% include 'partials/pagination.html' %}
+{% endif %}
+{% endblock %}

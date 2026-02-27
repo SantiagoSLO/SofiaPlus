@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if es_creacion %}Crear{% else %}Editar{% endif %} Pregunta{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-plus-circle text-primary"></i>
+                    {% if es_creacion %}Crear Nueva Pregunta{% else %}Editar Pregunta{% endif %}
+                </h2>
+                
+                <form method="post" id="preguntaForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.categoria.id_for_label }}" class="form-label">Categoría *</label>
+                        {{ form.categoria }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.texto.id_for_label }}" class="form-label">Pregunta *</label>
+                        {{ form.texto }}
+                        <small class="form-text text-muted">20-500 caracteres</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.dificultad.id_for_label }}" class="form-label">Dificultad</label>
+                        {{ form.dificultad }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.puntos.id_for_label }}" class="form-label">Puntos</label>
+                        {{ form.puntos }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.explicacion.id_for_label }}" class="form-label">Explicación (Retroalimentación)</label>
+                        {{ form.explicacion }}
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        {{ form.activa }}
+                        <label class="form-check-label" for="{{ form.activa.id_for_label }}">
+                            Pregunta Activa
+                        </label>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5 class="mb-3">Opciones de Respuesta (Mínimo 2, Máximo 4)</h5>
+                    <p class="text-muted small">Debes marcar exactamente una opción como correcta.</p>
+                    
+                    <div id="opciones-container">
+                        {% if not es_creacion %}
+                            {% for opcion in opciones %}
+                                <div class="opcion-item mb-3 p-3 border rounded" data-opcion-id="{{ opcion.id }}">
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <label class="form-label">Opción {{ forloop.counter }}</label>
+                                            <input type="text" class="form-control opcion-texto" 
+                                                   value="{{ opcion.texto }}" placeholder="Ingrese la opción" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">&nbsp;</label>
+                                            <div class="form-check">
+                                                <input type="radio" class="form-check-input opcion-correcta" 
+                                                       name="opcion_correcta" 
+                                                       {% if opcion.es_correcta %}checked{% endif %}>
+                                                <label class="form-check-label">Correcta</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger mt-2 eliminar-opcion">
+                                        <i class="fas fa-trash"></i> Eliminar
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="opcion-item mb-3 p-3 border rounded">
+                                <div class="row">
+                                    <div class="col-md-9">
+                                        <label class="form-label">Opción 1</label>
+                                        <input type="text" class="form-control opcion-texto" placeholder="Ingrese la opción" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">&nbsp;</label>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input opcion-correcta" name="opcion_correcta">
+                                            <label class="form-check-label">Correcta</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-2 eliminar-opcion">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </button>
+                            </div>
+                            
+                            <div class="opcion-item mb-3 p-3 border rounded">
+                                <div class="row">
+                                    <div class="col-md-9">
+                                        <label class="form-label">Opción 2</label>
+                                        <input type="text" class="form-control opcion-texto" placeholder="Ingrese la opción" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">&nbsp;</label>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input opcion-correcta" name="opcion_correcta">
+                                            <label class="form-check-label">Correcta</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-2 eliminar-opcion">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="button" id="agregar-opcion" class="btn btn-outline-secondary mb-4">
+                        <i class="fas fa-plus"></i> Agregar Opción
+                    </button>
+                    
+                    <input type="hidden" id="opciones-json" name="opciones_json" value="[]">
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'lista_preguntas' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Guardar Pregunta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('opciones-container');
+    const agregarBtn = document.getElementById('agregar-opcion');
+    const form = document.getElementById('preguntaForm');
+    
+    function actualizarNumeracion() {
+        const items = container.querySelectorAll('.opcion-item');
+        items.forEach((item, index) => {
+            const label = item.querySelector('label.form-label');
+            if (label) {
+                label.textContent = `Opción ${index + 1}`;
+            }
+        });
+    }
+    
+    // Agregar nueva opción
+    agregarBtn.addEventListener('click', function() {
+        const items = container.querySelectorAll('.opcion-item');
+        if (items.length >= 4) {
+            alert('Máximo 4 opciones permitidas');
+            return;
+        }
+        
+        const newItem = document.createElement('div');
+        newItem.className = 'opcion-item mb-3 p-3 border rounded';
+        newItem.innerHTML = `
+            <div class="row">
+                <div class="col-md-9">
+                    <label class="form-label">Opción ${items.length + 1}</label>
+                    <input type="text" class="form-control opcion-texto" placeholder="Ingrese la opción" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="form-check">
+                        <input type="radio" class="form-check-input opcion-correcta" name="opcion_correcta">
+                        <label class="form-check-label">Correcta</label>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger mt-2 eliminar-opcion">
+                <i class="fas fa-trash"></i> Eliminar
+            </button>
+        `;
+        container.appendChild(newItem);
+        attachDeleteListener(newItem.querySelector('.eliminar-opcion'));
+    });
+    
+    // Eliminar opción
+    function attachDeleteListener(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const items = container.querySelectorAll('.opcion-item');
+            if (items.length > 2) {
+                this.closest('.opcion-item').remove();
+                actualizarNumeracion();
+            } else {
+                alert('Debe haber al menos 2 opciones');
+            }
+        });
+    }
+    
+    document.querySelectorAll('.eliminar-opcion').forEach(btn => {
+        attachDeleteListener(btn);
+    });
+    
+    // Guardar opciones en JSON antes de enviar
+    form.addEventListener('submit', function(e) {
+        const items = container.querySelectorAll('.opcion-item');
+        const opciones = [];
+        let hayCorrecta = false;
+        
+        items.forEach(item => {
+            const texto = item.querySelector('.opcion-texto').value.trim();
+            const esCorrecta = item.querySelector('.opcion-correcta').checked;
+            if (texto) {
+                opciones.push({
+                    texto: texto,
+                    es_correcta: esCorrecta
+                });
+                if (esCorrecta) hayCorrecta = true;
+            }
+        });
+        
+        // Validaciones
+        if (opciones.length < 2) {
+            e.preventDefault();
+            alert('Debes agregar al menos 2 opciones de respuesta.');
+            return false;
+        }
+        
+        if (!hayCorrecta) {
+            e.preventDefault();
+            alert('Debes seleccionar una opción como correcta.');
+            return false;
+        }
+        
+        document.getElementById('opciones-json').value = JSON.stringify(opciones);
+    });
+});
+</script>
+{% endblock %}

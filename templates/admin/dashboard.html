@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Administrador{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2">
+        <i class="fas fa-tachometer-alt text-primary"></i> Dashboard Administrador
+    </h1>
+    <p class="text-muted">Resumen de evaluaciones y candidatos</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="row mb-4">
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title text-muted text-uppercase fw-bold">Candidatos</h6>
+                        <h3 class="text-primary fw-bold">{{ total_candidatos }}</h3>
+                    </div>
+                    <i class="fas fa-users text-primary fa-2x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title text-muted text-uppercase fw-bold">Exámenes Completados</h6>
+                        <h3 class="text-success fw-bold">{{ examenes_completados }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle text-success fa-2x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title text-muted text-uppercase fw-bold">Promedio Puntajes</h6>
+                        <h3 class="text-info fw-bold">{{ promedio_puntajes }}%</h3>
+                    </div>
+                    <i class="fas fa-chart-line text-info fa-2x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title text-muted text-uppercase fw-bold">Tasa Aprobación</h6>
+                        <h3 class="text-warning fw-bold">{{ tasa_aprobacion }}%</h3>
+                    </div>
+                    <i class="fas fa-percentage text-warning fa-2x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt"></i> Acciones Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'registro_candidato' %}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="fas fa-user-plus"></i> Registrar Nuevo Candidato
+                </a>
+                <a href="{% url 'crear_pregunta' %}" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-plus-circle"></i> Crear Pregunta
+                </a>
+                <a href="{% url 'lista_preguntas' %}" class="btn btn-outline-info w-100 mb-2">
+                    <i class="fas fa-list"></i> Gestionar Preguntas
+                </a>
+                <a href="{% url 'ranking' %}" class="btn btn-outline-success w-100">
+                    <i class="fas fa-chart-bar"></i> Ver Ranking
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Información
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Sistema de Evaluación Técnica Virtual v1.0
+                </p>
+                <p class="text-muted">
+                    <small>
+                        Este sistema permite gestionar evaluaciones técnicas para candidatos,
+                        automatizar el proceso de calificación y visualizar estadísticas en tiempo real.
+                    </small>
+                </p>
+                <p class="text-muted">
+                    <strong>Características:</strong>
+                    <ul class="text-muted small">
+                        <li>Gestión de banco de preguntas</li>
+                        <li>Exámenes aleatorios</li>
+                        <li>Ranking de candidatos</li>
+                        <li>Estadísticas en tiempo real</li>
+                    </ul>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

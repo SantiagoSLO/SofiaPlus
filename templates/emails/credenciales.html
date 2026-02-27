@@ -1,0 +1,116 @@
+{% autoescape off %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .header {
+            text-align: center;
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            margin: -20px -20px 20px -20px;
+        }
+        .credentials-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #dee2e6;
+        }
+        .credential-item {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #e7f3ff;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .credential-label {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .credential-value {
+            font-family: monospace;
+            color: #333;
+            margin-top: 5px;
+        }
+        .button {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>¡Bienvenido!</h1>
+            <p>Tus credenciales de acceso han sido creadas</p>
+        </div>
+        
+        <div class="credentials-box">
+            <p>Hola <strong>{{ nombre }}</strong>,</p>
+            
+            <p>Tu cuenta ha sido creada en el Sistema de Evaluación Técnica Virtual. Aquí se encuentran tus credenciales de acceso:</p>
+            
+            <div class="credential-item">
+                <div class="credential-label">Correo Electrónico:</div>
+                <div class="credential-value">{{ email }}</div>
+            </div>
+            
+            <div class="credential-item">
+                <div class="credential-label">Contraseña Temporal:</div>
+                <div class="credential-value">{{ password }}</div>
+            </div>
+            
+            <p style="color: #dc3545; margin-top: 20px;">
+                <strong>⚠️ Nota Importante:</strong> Por favor, cambia tu contraseña la primera vez que inicies sesión.
+            </p>
+            
+            <a href="{{ enlace_login }}" class="button">Iniciar Sesión</a>
+            
+            <h3>Instrucciones para realizar el examen:</h3>
+            <ul>
+                <li>Ingresa con tus credenciales en el enlace anterior</li>
+                <li>Completa tu perfil con información adicional</li>
+                <li>Accede al examen técnico desde tu dashboard</li>
+                <li>Responde todas las preguntas dentro del tiempo límite (60 minutos)</li>
+                <li>Verifica tus resultados inmediatamente después de finalizar</li>
+            </ul>
+            
+            <p style="margin-top: 30px; font-size: 14px; color: #6c757d;">
+                Si tienes alguna pregunta o problema, contacta con el administrador del sistema.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Sistema de Evaluación Técnica Virtual &copy; 2026</p>
+            <p>Este es un correo electrónico automático. Por favor, no responda a este mensaje.</p>
+        </div>
+    </div>
+</body>
+</html>
+{% endautoescape %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Preguntas{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2">
+            <i class="fas fa-list text-primary"></i> Gestión de Preguntas
+        </h1>
+        <a href="{% url 'crear_pregunta' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Nueva Pregunta
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="categoria" class="form-label">Categoría</label>
+                <select name="categoria" id="categoria" class="form-select">
+                    <option value="">-- Todas --</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {% if categoria.id|stringformat:"s" == categoria_seleccionada %}selected{% endif %}>
+                            {{ categoria.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">-- Todos --</option>
+                    <option value="activa" {% if estado_seleccionado == 'activa' %}selected{% endif %}>Activa</option>
+                    <option value="inactiva" {% if estado_seleccionado == 'inactiva' %}selected{% endif %}>Inactiva</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="busqueda" class="form-label">Búsqueda</label>
+                <input type="text" name="busqueda" id="busqueda" class="form-control" 
+                       value="{{ busqueda }}" placeholder="Buscar pregunta...">
+            </div>
+            
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de Preguntas -->
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Pregunta</th>
+                <th>Categoría</th>
+                <th>Dificultad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pregunta in preguntas %}
+                <tr>
+                    <td>{{ pregunta.texto|truncatewords:20 }}</td>
+                    <td>
+                        <span class="badge" style="background-color: {{ pregunta.categoria.color }};">
+                            <i class="{{ pregunta.categoria.icono }}"></i> {{ pregunta.categoria.nombre }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if pregunta.dificultad == 'facil' %}
+                            <span class="badge bg-success">Fácil</span>
+                        {% elif pregunta.dificultad == 'medio' %}
+                            <span class="badge bg-warning">Medio</span>
+                        {% else %}
+                            <span class="badge bg-danger">Difícil</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if pregunta.activa %}
+                            <span class="badge bg-success">Activa</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactiva</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'editar_pregunta' pregunta.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'toggle_pregunta' pregunta.id %}" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-toggle-on"></i>
+                        </a>
+                        <a href="{% url 'eliminar_pregunta' pregunta.id %}" class="btn btn-sm btn-outline-danger" 
+                           onclick="return confirm('¿Está seguro?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No hay preguntas para mostrar</p>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginación -->
+{% if preguntas.has_other_pages %}
+    {% include 'partials/pagination.html' %}
+{% endif %}
+{% endblock %}

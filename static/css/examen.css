@@ -1,0 +1,126 @@
+/* Estilos específicos del examen */
+
+.examen-container {
+    background-color: #fff;
+}
+
+.examen-header {
+    z-index: 1000;
+}
+
+.timer {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #dc3545;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.examen-progress-bar {
+    margin-bottom: 2rem;
+}
+
+.pregunta-item {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.opciones {
+    margin-top: 1.5rem;
+}
+
+.form-check {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+}
+
+.form-check:hover {
+    background-color: #f8f9fa;
+    border-color: #007bff;
+}
+
+.form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.form-check-input {
+    margin-top: 0.25rem;
+}
+
+.form-check-label {
+    margin-left: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.preguntas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+    gap: 0.5rem;
+}
+
+.pregunta-nav {
+    width: 100%;
+    height: 45px;
+    padding: 0.5rem;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+.pregunta-nav:hover {
+    background-color: #007bff;
+    color: white;
+}
+
+.navegacion-preguntas {
+    padding: 2rem 0;
+}
+
+.navegacion-preguntas button {
+    min-width: 150px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .examen-header {
+        position: relative;
+    }
+    
+    .timer {
+        font-size: 1.1rem;
+    }
+    
+    .preguntas-grid {
+        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    }
+    
+    .navegacion-preguntas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .navegacion-preguntas button {
+        min-width: auto;
+        flex: 1;
+    }
+}
